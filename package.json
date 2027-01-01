@@ -1,12 +1,12 @@
 {
   "name": "mumbai-local-tycoon",
-  "version": "0.1.0",
-  "description": "Run Mumbai's Western line in 3D and drive the trains yourself.",
+  "version": "1.0.0",
+  "description": "Run four of Mumbai's local train lines in 3D, and do the jobs yourself.",
   "author": "Malhar Shah",
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "python -m http.server 8000",
+    "start": "python server.py",
     "test": "node --test js/sim.test.js"
   }
 }

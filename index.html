@@ -18,7 +18,9 @@
 <nav id="nav" class="play"></nav>
 <section id="goals" class="play"></section>
 <aside id="panel" class="play" hidden></aside>
+<div id="tabs" class="play" role="group"></div>
 <footer id="line" class="play"><canvas id="strip"></canvas></footer>
+<div id="photobar"><button id="snapb" data-act="snap"></button><button id="unp" data-act="unphoto"></button></div>
 
 <section id="cab" hidden>
   <div id="next"><div class="plate"><small id="nextlab"></small><b id="nextname"></b></div><div id="nextinfo"><span id="marklab"></span><b id="mark"></b><span id="cablate"></span></div></div>
@@ -30,8 +32,24 @@
     <div id="levers"><div id="notch"></div><div id="keys"><button id="bp"></button><button id="bb"></button><button id="be"></button><button id="bh"></button></div></div>
   </div>
   <p id="keyhelp"></p>
+  <div id="msgs"></div>
   <button id="bl"></button>
 </section>
+
+<p id="task" hidden></p>
+<section id="guard" hidden>
+  <div class="next"><div class="plate"><small id="glab"></small><b id="gname"></b></div></div>
+  <div id="gdesk"><p id="gtext" role="status"></p><p id="gstat" class="mut"></p><div id="gkeys"><span id="gopen"></span><button id="gl"></button><button id="gr"></button><button id="gc"></button><button id="gb" class="main"></button></div></div>
+  <button id="gq" class="leave"></button>
+</section>
+<section id="walk" hidden>
+  <div id="wtop"><b id="wtitle"></b><span id="wtext" role="status"></span><small id="wdist"></small></div><b id="wtime"></b>
+  <i id="aim"></i><div id="joy"><i id="joyk"></i></div>
+  <div id="wact-box"><div id="wgauge"><i></i></div><button id="wact"><b></b></button></div>
+  <p id="walkhelp"></p><button id="bw" class="leave"></button>
+</section>
+<section id="card" hidden></section>
+<section id="replay" hidden><h2 id="rtitle"></h2><ol id="rlist"></ol><input id="rbar" type="range" min="0" step="0.1" value="0" aria-labelledby="rtitle"><div class="acts"><button id="rp" class="main"></button><button id="rc"></button></div></section>
 
 <div id="toasts" aria-live="polite"></div>
 <section id="title"><div class="plate"><b>मुंबई लोकल टायकून</b><h1>Mumbai Local Tycoon</h1></div><p id="intro"></p><div id="menu"><p id="load">Laying the track</p></div><div id="langs"></div></section>
