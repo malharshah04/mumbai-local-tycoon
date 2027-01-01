@@ -56,7 +56,7 @@ After an accident, the **inquiry** plays it back and lists what went wrong.
 - **Train school.** Eight lessons, from starting a train to a final test in the rain.
 - **Challenges.** Clear Dadar by 10, the July flood, after the match, everything at once, and a full week.
 - **Two players.** One person runs the control room and the other drives. Share a five-letter code to join.
-- **Leaderboard.** Best days, highest score first, in a CSV file.
+- **Leaderboard.** Everyone's best days, highest score first.
 - **Ride along and photo mode.** Look out from any train, and save a picture.
 - **Three languages.** Menus and station announcements in English, Hindi and Marathi.
 - **Save and continue.** The game saves by itself in your browser.
@@ -74,8 +74,8 @@ flowchart LR
     Foot["foot.js and rooms.js<br/>jobs on foot, coach, carshed"] --> Main
     Text["text.js and audio.js<br/>languages and sound"] --> Main
     Main <--> Save[("Browser storage<br/>saved game")]
-    Main <--> Scores["scores.js"] <--> Server["server.py"] <--> CSV[("scores.csv")]
-    Main <--> Net["net.js<br/>second player"]
+    Main <--> Online["scores.js and net.js<br/>leaderboard, second player"]
+    Online <--> Server["server/index.js<br/>on Cloudflare"] <--> Board[("Leaderboard<br/>SQLite")]
 ```
 
 Before a train passes a signal, the game checks these things:
@@ -98,21 +98,23 @@ In a two-player game, the control room runs the railway and sends its state to t
 ```mermaid
 sequenceDiagram
     participant C as Control room
-    participant P as PeerJS service
+    participant P as Game server
     participant D as Driver
     C->>P: Open a room
     P-->>C: Room is open under the code
     D->>P: Join with the code
-    P-->>C: Introduce the driver
-    C->>D: Trains, signals and rain, every second
-    D->>C: Power, brake, horn and messages
+    P-->>C: The driver is here
+    C->>P: Trains, signals and rain, every second
+    P->>D: The same, passed on
+    D->>P: Power, brake, horn and messages
+    P->>C: The same, passed on
 ```
 
 ## Before you run it
 
 - A modern browser with 3D graphics (WebGL 2) turned on.
-- [Python 3](https://www.python.org/downloads/), used as a small web server that also keeps the leaderboard. Opening `index.html` straight from the folder doesn't work, because browsers block its scripts there.
-- No account and no packages to install. `server.py` uses only what comes with Python, so there is no `requirements.txt`.
+- [Python 3](https://www.python.org/downloads/), only used as a small web server. Opening `index.html` straight from the folder doesn't work, because browsers block its scripts there.
+- No account and no packages to install, so there is no `requirements.txt`. Only the online server below needs Node.js.
 
 ## Start the project
 
@@ -131,12 +133,35 @@ sequenceDiagram
 3. Start the web server:
 
    ```bash
-   python server.py
+   python -m http.server 8000
    ```
 
-4. Open http://localhost:8000. To use another port, set `PORT` before step 3.
+4. Open http://localhost:8000.
 
 On Windows you can double-click `start.bat` in place of steps 3 and 4.
+
+## Online server
+
+The shared leaderboard and the two-player rooms run on [Cloudflare Workers](https://developers.cloudflare.com/workers/), in the `server` folder. The game also works without it: scores then stay in your browser, and two players meet through [PeerJS](https://peerjs.com/).
+
+It is made for Cloudflare's free plan, which allows 100,000 requests a day. Past a free limit the server stops answering until the next day. It does not charge.
+
+To try it on your computer you need [Node.js](https://nodejs.org/) 22 or newer:
+
+```bash
+cd server
+npm install
+npm run dev
+```
+
+Then set `SERVER` in `js/config.js` to `http://localhost:8787`.
+
+To put it online, with a free Cloudflare account:
+
+1. In Cloudflare, open **Workers & Pages**, choose **Create application**, then connect this GitHub repository.
+2. Set the root directory to `server` and the deploy command to `npx wrangler deploy`. Leave the build command empty.
+3. Deploy, then put the address you get, which ends in `workers.dev`, in `js/config.js`.
+4. If the game is on your own website, add its address to `SITES` at the top of `server/index.js`.
 
 ## Controls
 
@@ -152,7 +177,7 @@ Phones and tablets get buttons and a stick in place of the keys.
 
 ## Database
 
-There is no database to set up. The leaderboard is a plain file, `scores.csv`, that `server.py` creates and keeps sorted with the highest score first:
+The leaderboard is one small SQLite table inside the online server. Cloudflare creates it on the first start, so there is nothing to set up.
 
 | Column | Meaning |
 | --- | --- |
@@ -162,28 +187,23 @@ There is no database to set up. The leaderboard is a plain file, `scores.csv`, t
 | `carried` | People carried in all |
 | `date` | When the score was added |
 
-- **On your own computer or server,** everyone who opens the game from `server.py` shares the same file.
-- **On GitHub Pages,** the site can show `scores.csv` but can't write to it, so your own scores stay in your browser. To share one leaderboard from there, run `server.py` on a host and put its address in `js/config.js`.
-
-Scores are not checked against real play, so treat the leaderboard as a friendly one.
+Each name keeps its highest score, and the best 500 are kept. The server refuses impossible numbers, but it can't tell if a score was really played, so treat the leaderboard as a friendly one.
 
 The saved game and settings stay in your own browser (`localStorage`), under names that start with `mumbai-local-`. Clearing the browser's site data removes them.
 
 ## Keys
 
-The game needs no API keys or passwords.
-
-A two-player game uses the free public [PeerJS](https://peerjs.com/) service to introduce the two browsers. After that they talk to each other directly. Some office and college networks block this.
+There are no API keys or passwords in this project. Cloudflare signs in to GitHub itself when you connect the repository.
 
 ## Libraries
 
 | Library | Used for | Where |
 | --- | --- | --- |
 | [Three.js](https://threejs.org/) (MIT) | 3D graphics | `vendor/` |
-| [PeerJS](https://peerjs.com/) (MIT) | Connecting two players | `vendor/` |
+| [PeerJS](https://peerjs.com/) (MIT) | Connecting two players when there is no online server | `vendor/` |
 | [Mukta](https://github.com/EkType/Mukta) (Open Font License) | Latin and Devanagari lettering | `fonts/` |
 
-All are included, so there is nothing to install. Textures and sounds are made in code.
+All are included, so there is nothing to install. The online server uses [Wrangler](https://developers.cloudflare.com/workers/wrangler/), Cloudflare's own tool. Textures and sounds are made in code.
 
 ## Change the game
 
@@ -194,7 +214,8 @@ All are included, so there is nothing to install. Textures and sounds are made i
 | Ranks, badges and special days | `js/game.js` |
 | Lessons and challenges | `js/school.js` |
 | Repairs and other jobs on foot | `js/foot.js`, `js/rooms.js` |
-| Where scores are sent | `js/config.js` |
+| The address of the online server | `js/config.js` |
+| The leaderboard and rooms | `server/index.js` |
 | Any text | `js/text.js` |
 | The city and stations | `js/world.js` |
 

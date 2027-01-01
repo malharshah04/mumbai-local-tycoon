@@ -6,7 +6,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "python server.py",
+    "start": "python -m http.server 8000",
     "test": "node --test js/sim.test.js"
   }
 }

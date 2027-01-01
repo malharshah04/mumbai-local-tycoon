@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Game, upgrade, eventOn } from './game.js';
 import { LESSONS, lesson, CHALLENGES } from './school.js';
-import { parse, csv } from './scores.js';
+import { merge } from './scores.js';
 import { pack, unpack } from './net.js';
 import { LINE_IDS } from './line.js';
 
@@ -101,4 +101,4 @@ test('the line can be sent to a second player', () => {
   const a = make(); until(a, 7); const b = make(); unpack(b, pack(a), 0, 0); assert.equal(b.st.trains.length, a.st.trains.length); assert.ok(Math.abs(b.waiting(8) - a.waiting(8)) < 3); b.tick(5); const T = b.st.trains[0]; assert.ok(a.train(T.id));
 });
 
-test('scores survive a round trip through CSV', () => { const l = [{ name: 'A, "B"', score: 9, days: 2, carried: 5, date: '2027-01-01' }]; assert.deepEqual(parse(csv(l)), l); });
+test('the leaderboard shows the highest score first and each score once', () => { const A = { name: 'Asha', score: 9 }, B = { name: 'Ravi', score: 20 }, C = { name: 'asha', score: 5 }; assert.deepEqual(merge([A], [B, C]), [{ ...B, own: 1 }, A]); });

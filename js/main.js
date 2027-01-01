@@ -7,6 +7,7 @@ import { LESSONS, lesson, CHALLENGES } from './school.js';
 import { Walk, JOBS, nightJobs, dabba } from './foot.js';
 import * as rooms from './rooms.js';
 import * as net from './net.js';
+import { SERVER } from './config.js';
 import * as scores from './scores.js';
 import { World } from './world.js';
 import { coach } from './paint.js';
@@ -118,12 +119,12 @@ const panels = {
   two() {
     const msgs = a => `<div class="acts msgs">${a.map(k => btn('msg:' + k, t('m' + k))).join('')}</div>`;
     if (duo?.host) return subhead(t('jb_two')) + (duo.train ? `<p class="ok">${t('tw_on', duo.train)}</p><div class="acts">${btn('duoshow', t('follow'))}</div>${msgs([0, 1, 2, 3, 6])}` : duo.code ? `<p>${t('tw_give')}</p><div class="code">${duo.code}</div><p class="mut">${t('tw_wait')}</p>` : `<p>${t('tw_conn')}</p>`) + `<div class="acts">${btn('duoend', t('tw_end'))}</div>`;
-    return subhead(t('jb_two')) + `<div class="zone"><h3>${t('tw_host')}</h3><p>${t('tw_host2')}</p><div class="acts">${btn('duohost', t('start'), { main: 1, off: !!own })}</div></div><div class="zone"><h3>${t('tw_join')}</h3><div class="row"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${t('tw_code')}" placeholder="${t('tw_code')}">${btn('duojoin', t('tw_go'), { main: 1, off: !!own })}</div></div><p class="mut">${t('tw_note')}</p>`;
+    return subhead(t('jb_two')) + `<div class="zone"><h3>${t('tw_host')}</h3><p>${t('tw_host2')}</p><div class="acts">${btn('duohost', t('start'), { main: 1, off: !!own })}</div></div><div class="zone"><h3>${t('tw_join')}</h3><div class="row"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${t('tw_code')}" placeholder="${t('tw_code')}">${btn('duojoin', t('tw_go'), { main: 1, off: !!own })}</div></div><p class="mut">${t(SERVER ? 'tw_room' : 'tw_note')}</p>`;
   },
   scores() {
     const b = board, best = real().co.best; if (!b) { loadScores(); return subhead(t('jb_scores')) + `<p>${t('tw_conn')}</p>`; }
     return subhead(t('jb_scores')) + (b.list.length ? `<ol class="scores">${b.list.map(r => `<li><span>${esc(r.name)}${r.own ? ` <span class="mut">(${t('sc_own')})</span>` : ''}</span><span class="mut">${t('sc_days', num(r.days))}</span><b>${num(r.score)}</b></li>`).join('')}</ol>` : `<p>${t('sc_empty')}</p>`) +
-      `<div class="row"><input id="pname" maxlength="24" autocomplete="nickname" aria-label="${t('sc_name')}" placeholder="${t('sc_name')}" value="${esc(pref.name)}"></div><div class="acts">${btn('addscore', t('sc_add', num(best)), { main: 1, off: !best })}${btn('csv', t('sc_csv'), { off: !b.list.length })}</div>${b.note ? `<p class="${b.note === 'sc_shared' ? 'ok' : 'mut'}">${t(b.note)}</p>` : ''}`;
+      `<div class="row"><input id="pname" maxlength="24" autocomplete="nickname" aria-label="${t('sc_name')}" placeholder="${t('sc_name')}" value="${esc(pref.name)}"></div><div class="acts">${btn('addscore', t('sc_add', num(best)), { main: 1, off: !best })}</div>${b.note ? `<p class="${b.note === 'sc_shared' ? 'ok' : 'mut'}">${t(b.note)}</p>` : ''}`;
   },
   settings() {
     return head(t('settings')) + `<h3>${t('lang')}</h3><div class="seg">${LANGS.map((l, k) => btn('lang:' + l, LANG_NAMES[k], { on: lang() === l })).join('')}</div>
@@ -219,7 +220,6 @@ const acts = {
   inquiry() { modal(); startReplay(); }, rplay() { if (replay) { replay.t = replay.a; replay.on = true; } }, rclose() { endReplay(); },
   duohost() { duoHost(); }, duojoin() { duoJoin($('code').value); }, duoend() { duoEnd(); }, duoshow() { sel.train = cam.train = duo.train; cam.ride = false; cam.dist = 260; }, msg(k) { net.send({ k: 'msg', m: +k }); toast(t(duo.host ? 'from_control' : 'from_driver', t('m' + k))); },
   async addscore() { const n = $('pname').value.trim(), co = real().co; if (!n) { $('pname').focus(); return; } pref.name = n; savePref(); const ok = await scores.add({ name: n, score: Math.round(co.best), days: co.tally.days || 0, carried: Math.round(co.tally.carried || 0), date: new Date().toISOString().slice(0, 10) }); loadScores(ok ? 'sc_shared' : 'sc_local'); },
-  csv() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([scores.csv(board.list)], { type: 'text/csv' })); a.download = 'scores.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); },
 };
 const job0 = { med: null, medAt: 0 };
 function act(e) {
