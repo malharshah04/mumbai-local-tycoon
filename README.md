@@ -142,7 +142,7 @@ On Windows you can double-click `start.bat` in place of steps 3 and 4.
 
 ## Online server
 
-The shared leaderboard and the two-player rooms run on [Cloudflare Workers](https://developers.cloudflare.com/workers/), in the `server` folder. The game also works without it: scores then stay in your browser, and two players meet through [PeerJS](https://peerjs.com/).
+The shared leaderboard and the two-player rooms run on [Cloudflare Workers](https://developers.cloudflare.com/workers/), in the `server` folder. The game already uses the one online, so you only need this part to run your own. If `SERVER` in `js/config.js` is empty, scores stay in your browser and two players meet through [PeerJS](https://peerjs.com/).
 
 It is made for Cloudflare's free plan, which allows 100,000 requests a day. Past a free limit the server stops answering until the next day. It does not charge.
 
